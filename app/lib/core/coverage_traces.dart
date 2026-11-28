@@ -86,99 +86,82 @@ class CoverageTraces {
     return jsonEncode({'type': 'FeatureCollection', 'features': features});
   }
 
-  /// Where routes bunch up, as GeoJSON lines for the map's glow layer: every
-  /// street piece carries `w`, the weekday trips of all routes of [types]
-  /// (empty = all) that run along it, each route counted once. The map can't
-  /// add colours on screen, so the adding happens here: routes are snapped to
-  /// a ~[gridMeters] grid, so routes on the same street share edges, and runs
-  /// of edges with the same weight band are joined into one line.
-  String toFlowGeoJson({Set<String> types = const {}, double gridMeters = 25}) {
+  /// Where routes bunch up, as GeoJSON lines for the map's glow: each route
+  /// of [types] (empty = all) cut into pieces along its own geometry, each
+  /// with `w`, the summed weekday trips of every route that crosses the same
+  /// ~[cellMeters] squares (each route counted once). The map can't add
+  /// colours on screen, so the adding happens here. Pieces change only when
+  /// the weight at least doubles or halves, so a route is a few pieces, not
+  /// hundreds. An earlier grid-snapped version zigzagged on diagonal streets.
+  String toFlowGeoJson({Set<String> types = const {}, double cellMeters = 30}) {
     final mPerUnit = 40075016.686 * math.cos(44.8 * math.pi / 180) / unit;
-    final g = gridMeters / mPerUnit;
-    // Undirected edge between two grid nodes → summed trips.
-    final sums = <(int, int, int, int), int>{};
-    (int, int, int, int) edge(int ax, int ay, int bx, int by) =>
-        (ax < bx || (ax == bx && ay <= by))
-            ? (ax, ay, bx, by)
-            : (bx, by, ax, ay);
-    for (final t in traces) {
-      if (types.isNotEmpty && !types.contains(t.type)) continue;
-      final mine = <(int, int, int, int)>{};
-      (int, int)? prev;
+    final g = cellMeters / mPerUnit;
+    final picked = [
+      for (final t in traces)
+        if (types.isEmpty || types.contains(t.type)) t,
+    ];
+    (int, int) cellOf(double x, double y) =>
+        ((x / g).floor(), (y / g).floor());
+    // Each segment sampled every half square.
+    Iterable<(double, double)> samples(double x0, double y0, double x1, double y1) sync* {
+      final len = math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+      final n = math.max(1, (len / (g / 2)).ceil());
+      for (var j = 0; j <= n; j++) {
+        yield (x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n);
+      }
+    }
+
+    final cells = <(int, int), int>{};
+    for (final t in picked) {
+      final mine = <(int, int)>{};
       final p = t.points;
       for (var i = 0; i + 3 < p.length; i += 2) {
-        final x0 = p[i], y0 = p[i + 1], x1 = p[i + 2], y1 = p[i + 3];
-        final len = math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
-        final n = math.max(1, (len / (g / 2)).ceil());
-        for (var j = 0; j <= n; j++) {
-          final c = (
-            ((x0 + (x1 - x0) * j / n) / g).round(),
-            ((y0 + (y1 - y0) * j / n) / g).round(),
-          );
-          if (prev != null && c != prev) {
-            mine.add(edge(prev.$1, prev.$2, c.$1, c.$2));
-          }
-          prev = c;
+        for (final (x, y) in samples(p[i], p[i + 1], p[i + 2], p[i + 3])) {
+          mine.add(cellOf(x, y));
         }
       }
-      for (final e in mine) {
-        sums[e] = (sums[e] ?? 0) + t.trips;
+      for (final c in mine) {
+        cells[c] = (cells[c] ?? 0) + t.trips;
       }
     }
-    // Weight bands of ×√2, so a street keeps one band until a route joins.
-    int band(int w) => (2 * math.log(math.max(1, w)) / math.ln2).round();
-    final adj = <(int, int), List<(int, int)>>{};
-    for (final e in sums.keys) {
-      (adj[(e.$1, e.$2)] ??= []).add((e.$3, e.$4));
-      (adj[(e.$3, e.$4)] ??= []).add((e.$1, e.$2));
-    }
-    int wOf((int, int) a, (int, int) b) =>
-        sums[edge(a.$1, a.$2, b.$1, b.$2)]!;
-    final used = <(int, int, int, int)>{};
     double r5(double v) => (v * 1e5).roundToDouble() / 1e5;
-    List<double> lonLat((int, int) c) {
-      final (lon, lat) = lonLatOf(
-        c.$1 * g / unit + origin.$1,
-        c.$2 * g / unit + origin.$2,
-      );
+    List<double> lonLat(double x, double y) {
+      final (lon, lat) = lonLatOf(x / unit + origin.$1, y / unit + origin.$2);
       return [r5(lon), r5(lat)];
     }
 
+    int band(int w) => (math.log(math.max(1, w)) / math.ln2).round();
     final features = <Map<String, Object>>[];
-    for (final e in sums.keys) {
-      if (used.contains(e)) continue;
-      used.add(e);
-      final b0 = band(sums[e]!);
-      // Grow the run both ways through nodes with exactly two edges.
-      List<(int, int)> grow((int, int) from, (int, int) to) {
-        final run = <(int, int)>[];
-        var a = from, b = to;
-        while (true) {
-          final next = adj[b]!;
-          if (next.length != 2) break;
-          final c = next[0] == a ? next[1] : next[0];
-          final k = edge(b.$1, b.$2, c.$1, c.$2);
-          if (used.contains(k) || band(sums[k]!) != b0) break;
-          used.add(k);
-          run.add(c);
-          a = b;
-          b = c;
+    void emit(int w, List<List<double>> coords) => features.add({
+      'type': 'Feature',
+      'properties': {'w': w},
+      'geometry': {'type': 'LineString', 'coordinates': coords},
+    });
+    for (final t in picked) {
+      final p = t.points;
+      if (p.length < 4) continue;
+      var coords = [lonLat(p[0], p[1])];
+      int? curBand;
+      var curW = 0;
+      for (var i = 0; i + 3 < p.length; i += 2) {
+        // The busiest square this segment crosses.
+        var w = 0;
+        for (final (x, y) in samples(p[i], p[i + 1], p[i + 2], p[i + 3])) {
+          w = math.max(w, cells[cellOf(x, y)] ?? 0);
         }
-        return run;
+        final b = band(w);
+        if (curBand == null) {
+          curBand = b;
+          curW = w;
+        } else if ((b - curBand).abs() >= 2 && coords.length > 1) {
+          emit(curW, coords);
+          coords = [lonLat(p[i], p[i + 1])];
+          curBand = b;
+          curW = w;
+        }
+        coords.add(lonLat(p[i + 2], p[i + 3]));
       }
-
-      final a = (e.$1, e.$2), b = (e.$3, e.$4);
-      final back = grow(b, a);
-      final fwd = grow(a, b);
-      final nodes = [...back.reversed, a, b, ...fwd];
-      features.add({
-        'type': 'Feature',
-        'properties': {'w': wOf(a, b)},
-        'geometry': {
-          'type': 'LineString',
-          'coordinates': [for (final c in nodes) lonLat(c)],
-        },
-      });
+      if (coords.length > 1) emit(curW, coords);
     }
     return jsonEncode({'type': 'FeatureCollection', 'features': features});
   }

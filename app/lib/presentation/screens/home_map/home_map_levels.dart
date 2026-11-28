@@ -215,7 +215,8 @@ extension _MapLevels on _HomeMapScreenState {
       await style.addLayer(glow, belowLayerId: _LayerIds.rails);
       _cov.routeLayers.add(glow.id);
     } catch (_) {}
-    for (final type in coverageRouteTypes) {
+    // On the light map the flow lines are the routes (coloured by trips).
+    for (final type in dark ? coverageRouteTypes : const <String>[]) {
       if (picked.isNotEmpty && !picked.contains(type)) continue;
       for (final layer in [
         coverageRouteGlowLayer(type: type, dark: dark),

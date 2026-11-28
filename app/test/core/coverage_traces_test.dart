@@ -76,9 +76,14 @@ void main() {
         (jsonDecode(t.toFlowGeoJson(types: types))['features'] as List)
             .cast<Map>();
     final all = flows({});
-    // One joined line per street: the shared bus street and the tram street.
-    expect(all.map((f) => f['properties']['w']).toSet(), {150, 20});
-    expect(all.length, 2);
+    // Each route keeps its own geometry: both buses carry the shared street's
+    // 150 trips, the tram its own 20.
+    expect(all.length, 3);
+    expect(
+      all.map((f) => f['properties']['w']).toList()..sort(),
+      [20, 150, 150],
+    );
     expect(flows({'tram'}).single['properties']['w'], 20);
+    expect(flows({'bus'}).length, 2);
   });
 }

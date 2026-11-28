@@ -218,72 +218,81 @@ const _routeColors = <String, (String, String)>{
 const coverageFlowSourceId = 'coverage-flow-src';
 const coverageFlowLayerId = 'coverage-flow-glow';
 
-/// Glow colour by summed trips (owner, 2026-11-28, refs: NYC taxi trips,
-/// London photo trails). Dark map: deep indigo on a lone route, electric
-/// blue, cyan, white on the busiest streets. Light map: indigo, violet, red.
+/// Colour by summed trips. Stops sit at the share of street length with at
+/// most that many trips (2026-11-28 data: 10% ≤ 100, half ≤ 680, 75% ≤ 1440,
+/// 90% ≤ 2060, 97% ≤ 3400). Refs (owner): NYC taxi trips on dark, London
+/// photo trails on light. Dark: deep indigo → blue → cyan → white. Light:
+/// pale blue → blue → violet → magenta → red.
 List<Object> _flowColor(bool dark) => [
   'interpolate',
   ['linear'],
   ['get', 'w'],
   ...(dark
       ? <Object>[
-          20, '#1b1f8a',
-          200, '#2a4dff',
-          600, '#29b6ff',
-          1400, '#9ff3ff',
-          2600, '#ffffff',
+          100, '#1b1f8a',
+          680, '#2a3ce6',
+          1440, '#2a6eff',
+          2060, '#29beff',
+          3400, '#e6ffff',
         ]
       : <Object>[
-          20, '#6a6ad8',
-          200, '#4b2fd0',
-          600, '#9a1fb8',
-          1400, '#e0103a',
-          2600, '#ff5a1a',
+          100, '#96a0eb',
+          680, '#4650e1',
+          1440, '#5a28c8',
+          2060, '#aa1496',
+          3400, '#e11432',
         ]),
 ];
 
-/// A soft line under the routes, wider and brighter where more trips share
-/// the street. Smooth along the street (no points, so no beads), and gone up
-/// close, where the route lines speak for themselves.
-LineStyleLayer coverageFlowLayer({required bool dark}) {
-  // 0..1 by summed trips, square-root so a few busy streets don't hog it.
-  final share = [
-    'min',
-    1,
-    [
-      'sqrt',
-      ['/', ['get', 'w'], 2600],
-    ],
-  ];
-  List<Object> byZoom(double atCity, double close) => [
-    'interpolate',
-    ['linear'],
-    ['zoom'],
-    11,
-    ['+', atCity, ['*', atCity * 2, share]],
-    15,
-    ['+', close, ['*', close * 2, share]],
-  ];
-  return LineStyleLayer(
-    id: coverageFlowLayerId,
-    sourceId: coverageFlowSourceId,
-    layout: const {'line-cap': 'round', 'line-join': 'round'},
-    paint: {
-      'line-color': _flowColor(dark),
-      'line-width': byZoom(3, 10),
-      'line-blur': byZoom(2.5, 8),
-      'line-opacity': [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        13,
-        dark ? 0.9 : 0.55,
-        15.5,
-        0,
-      ],
-    },
-  );
-}
+/// 0..1 by summed trips, square-root so a few busy streets don't hog it.
+const _flowShare = <Object>[
+  'min',
+  1,
+  [
+    'sqrt',
+    ['/', ['get', 'w'], 3400],
+  ],
+];
+
+List<Object> _byZoom(double atCity, double close) => [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  11,
+  ['+', atCity, ['*', atCity * 2.5, _flowShare]],
+  15,
+  ['+', close, ['*', close * 2.3, _flowShare]],
+];
+
+/// Dark map: a soft glow under the route lines, wider and brighter where more
+/// trips share the street, gone up close where the lines speak for themselves.
+/// Light map: the routes themselves, one colour by how busy the street is (a
+/// blur reads as smudge on a light base; owner, 2026-11-28).
+LineStyleLayer coverageFlowLayer({required bool dark}) => LineStyleLayer(
+  id: coverageFlowLayerId,
+  sourceId: coverageFlowSourceId,
+  layout: const {'line-cap': 'round', 'line-join': 'round'},
+  paint: dark
+      ? {
+          'line-color': _flowColor(true),
+          'line-width': _byZoom(2, 6),
+          'line-blur': _byZoom(1.5, 4.5),
+          'line-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            13,
+            0.9,
+            15.5,
+            0,
+          ],
+        }
+      : {
+          'line-color': _flowColor(false),
+          'line-width': _byZoom(0.8, 1.5),
+          'line-opacity': 0.95,
+        },
+);
 
 String coverageRouteLayerId(String type) => 'coverage-route-$type';
 String coverageRouteGlowLayerId(String type) => 'coverage-route-glow-$type';
