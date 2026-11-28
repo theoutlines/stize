@@ -183,12 +183,22 @@ extension _MapLevels on _HomeMapScreenState {
       return; // no data: Coverage shows just the veiled map
     }
     if (!mounted || !_cov.mode || !identical(style, _style)) return;
+    final picked = ref.read(coverageTypesProvider);
+    if (_cov.routesSource) {
+      // The flow sums only the picked types, so a filter change re-sums it.
+      try {
+        await style.updateGeoJsonSource(
+          id: coverageFlowSourceId,
+          data: traces.toFlowGeoJson(types: picked),
+        );
+      } catch (_) {}
+    }
     if (!_cov.routesSource) {
       for (final src in [
         GeoJsonSource(id: coverageRoutesSourceId, data: traces.toGeoJson()),
         GeoJsonSource(
-          id: coverageRoutesHeatSourceId,
-          data: traces.toHeatGeoJson(),
+          id: coverageFlowSourceId,
+          data: traces.toFlowGeoJson(types: picked),
         ),
       ]) {
         try {
@@ -199,12 +209,11 @@ extension _MapLevels on _HomeMapScreenState {
       }
       _cov.routesSource = true;
     }
-    final picked = ref.read(coverageTypesProvider);
     // The glow where routes bunch up, under the lines.
     try {
-      final heat = coverageRoutesHeatLayer(dark: dark, types: picked);
-      await style.addLayer(heat, belowLayerId: _LayerIds.rails);
-      _cov.routeLayers.add(heat.id);
+      final glow = coverageFlowLayer(dark: dark);
+      await style.addLayer(glow, belowLayerId: _LayerIds.rails);
+      _cov.routeLayers.add(glow.id);
     } catch (_) {}
     for (final type in coverageRouteTypes) {
       if (picked.isNotEmpty && !picked.contains(type)) continue;
