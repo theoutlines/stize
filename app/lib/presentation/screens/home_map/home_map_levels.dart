@@ -138,4 +138,85 @@ extension _MapLevels on _HomeMapScreenState {
     _preStopCameraCenter = null;
     _preStopCameraZoom = null;
   }
+
+  /// The grey veil over the basemap while Coverage is open: the city keeps
+  /// its shape but gives up its colours, so the routes are the only colour
+  /// on screen. Under our own layers.
+  Future<void> _syncCoverageVeil() async {
+    final style = _style;
+    if (style == null || !mounted) return;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    if (_cov.veil) {
+      try {
+        await style.removeLayer(coverageVeilId);
+      } catch (_) {}
+      _cov.veil = false;
+    }
+    if (!_cov.mode) return;
+    try {
+      await style.addLayer(
+        coverageVeil(dark: dark),
+        belowLayerId: _LayerIds.rails,
+      );
+      _cov.veil = true;
+    } catch (_) {}
+  }
+
+  /// Coverage's route lines for the picked types: (re)added over the veil and
+  /// under our own layers; removed when Coverage closes. Layers are swapped,
+  /// not restyled (the style controller has no setFilter); the source stays.
+  Future<void> _syncCoverageRoutes() async {
+    final style = _style;
+    if (style == null || !mounted) return;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    for (final id in _cov.routeLayers.toList()) {
+      try {
+        await style.removeLayer(id);
+      } catch (_) {}
+      _cov.routeLayers.remove(id);
+    }
+    if (!_cov.mode) return;
+    final CoverageTraces traces;
+    try {
+      traces = await ref.read(coverageTracesProvider.future);
+    } catch (_) {
+      return; // no data: Coverage shows just the veiled map
+    }
+    if (!mounted || !_cov.mode || !identical(style, _style)) return;
+    if (!_cov.routesSource) {
+      for (final src in [
+        GeoJsonSource(id: coverageRoutesSourceId, data: traces.toGeoJson()),
+        GeoJsonSource(
+          id: coverageRoutesHeatSourceId,
+          data: traces.toHeatGeoJson(),
+        ),
+      ]) {
+        try {
+          await style.addSource(src);
+        } catch (_) {
+          // Already there.
+        }
+      }
+      _cov.routesSource = true;
+    }
+    final picked = ref.read(coverageTypesProvider);
+    // The glow where routes bunch up, under the lines.
+    try {
+      final heat = coverageRoutesHeatLayer(dark: dark, types: picked);
+      await style.addLayer(heat, belowLayerId: _LayerIds.rails);
+      _cov.routeLayers.add(heat.id);
+    } catch (_) {}
+    for (final type in coverageRouteTypes) {
+      if (picked.isNotEmpty && !picked.contains(type)) continue;
+      for (final layer in [
+        coverageRouteGlowLayer(type: type, dark: dark),
+        coverageRouteLayer(type: type, dark: dark),
+      ]) {
+        try {
+          await style.addLayer(layer, belowLayerId: _LayerIds.rails);
+          _cov.routeLayers.add(layer.id);
+        } catch (_) {}
+      }
+    }
+  }
 }

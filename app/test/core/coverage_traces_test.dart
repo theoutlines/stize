@@ -49,4 +49,29 @@ void main() {
     expect(c[0][1], closeTo(44.81, 1e-5));
     expect(c[1][0], closeTo(20.461, 1e-5));
   });
+
+  test('heat points add up routes that share a street, once per route', () {
+    final t = CoverageTraces.fromJson({
+      'routes': [
+        // Two buses along the same 0.002° east, one of them doubling back.
+        {
+          't': 'bus',
+          'n': 100,
+          'p': [2046000, 4481000, 200, 0, -200, 0],
+        },
+        {
+          't': 'bus',
+          'n': 50,
+          'p': [2046000, 4481000, 200, 0],
+        },
+      ],
+    });
+    final fs = (jsonDecode(t.toHeatGeoJson())['features'] as List)
+        .cast<Map>();
+    expect(fs, isNotEmpty);
+    for (final f in fs) {
+      expect(f['properties']['type'], 'bus');
+      expect(f['properties']['w'], 150); // each route once per square
+    }
+  });
 }

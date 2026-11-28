@@ -207,10 +207,62 @@ const coverageRouteTypes = ['bus', 'trolleybus', 'tram'];
 
 /// Per type: line colour on the dark map, then on the light map.
 const _routeColors = <String, (String, String)>{
-  'bus': ('#2D7FF0', '#1E5FD0'),
-  'trolleybus': ('#FF8A1A', '#E07000'),
-  'tram': ('#FF3B3B', '#D6282B'),
+  'bus': ('#3346FF', '#2A2FC4'),
+  'trolleybus': ('#FF6A00', '#D45500'),
+  'tram': ('#FF1F4B', '#C8102E'),
 };
+
+/// Where routes bunch up (`CoverageTraces.toHeatGeoJson`), added once per style.
+const coverageRoutesHeatSourceId = 'coverage-routes-heat-src';
+const coverageRoutesHeatLayerId = 'coverage-routes-heat';
+
+/// The glow where service is densest, over the deep line colours (owner,
+/// 2026-11-28, refs: NYC taxi trips, London photo trails): dark map deep
+/// indigo → electric blue → cyan → white; light map indigo → violet → red.
+const _routesHeatDark = <Object>[
+  0.0, 'rgba(0,0,0,0)',
+  0.12, 'rgba(27,31,138,0.55)',
+  0.35, '#2a4dff',
+  0.6, '#29b6ff',
+  0.82, '#9ff3ff',
+  1.0, '#ffffff',
+];
+const _routesHeatLight = <Object>[
+  0.0, 'rgba(255,255,255,0)',
+  0.12, 'rgba(59,47,201,0.45)',
+  0.4, '#5b2fd0',
+  0.65, '#a01fb8',
+  0.85, '#e0103a',
+  1.0, '#ff7a1a',
+];
+
+/// The heat layer for the picked [types] (empty = all).
+HeatmapStyleLayer coverageRoutesHeatLayer({
+  required bool dark,
+  required Set<String> types,
+}) => HeatmapStyleLayer(
+  id: coverageRoutesHeatLayerId,
+  sourceId: coverageRoutesHeatSourceId,
+  filter: types.isEmpty
+      ? null
+      : ['in', ['get', 'type'], ['literal', types.toList()]],
+  paint: {
+    'heatmap-color': [
+      'interpolate',
+      ['linear'],
+      ['heatmap-density'],
+      ...(dark ? _routesHeatDark : _routesHeatLight),
+    ],
+    'heatmap-weight': [
+      'min',
+      1,
+      ['/', ['get', 'w'], 1200],
+    ],
+    'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 11, 4, 13, 8, 15, 16, 17, 30],
+    'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 14, 1.2, 17, 2],
+    'heatmap-opacity': 0.85,
+  },
+);
 
 String coverageRouteLayerId(String type) => 'coverage-route-$type';
 String coverageRouteGlowLayerId(String type) => 'coverage-route-glow-$type';
@@ -263,7 +315,7 @@ LineStyleLayer coverageRouteLayer({required String type, required bool dark}) {
     paint: {
       'line-color': dark ? onDark : onLight,
       'line-width': _routeWidth(1),
-      'line-opacity': _routeOpacity(1),
+      'line-opacity': _routeOpacity(0.8),
     },
   );
 }
@@ -281,9 +333,9 @@ LineStyleLayer coverageRouteGlowLayer({
     layout: const {'line-cap': 'round', 'line-join': 'round'},
     paint: {
       'line-color': dark ? onDark : onLight,
-      'line-width': _routeWidth(dark ? 4 : 3),
-      'line-blur': _routeWidth(dark ? 3 : 2),
-      'line-opacity': _routeOpacity(dark ? 0.35 : 0.15),
+      'line-width': _routeWidth(dark ? 3.5 : 3),
+      'line-blur': _routeWidth(dark ? 2.5 : 2),
+      'line-opacity': _routeOpacity(dark ? 0.3 : 0.12),
     },
   );
 }

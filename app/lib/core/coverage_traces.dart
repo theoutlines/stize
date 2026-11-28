@@ -86,6 +86,60 @@ class CoverageTraces {
     return jsonEncode({'type': 'FeatureCollection', 'features': features});
   }
 
+  /// Where routes bunch up, as GeoJSON points for the map's heatmap: the
+  /// city cut into ~[cellMeters] squares per vehicle type, each with `w`, the
+  /// weekday trips of every route that crosses it (a route counts once per
+  /// square). Shared streets add up, so the heatmap glows where service is
+  /// densest, like the additive look the routes had when Flutter drew them.
+  String toHeatGeoJson({double cellMeters = 60}) {
+    // Metres per local unit at Belgrade's latitude (~44.8°).
+    final mPerUnit =
+        40075016.686 * math.cos(44.8 * math.pi / 180) / unit;
+    final cell = cellMeters / mPerUnit;
+    final step = cell / 2;
+    final sums = <(int, int, String), int>{};
+    for (final t in traces) {
+      final seen = <(int, int)>{};
+      void visit(double x, double y) {
+        final c = ((x / cell).floor(), (y / cell).floor());
+        if (seen.add(c)) {
+          final k = (c.$1, c.$2, t.type);
+          sums[k] = (sums[k] ?? 0) + t.trips;
+        }
+      }
+
+      final p = t.points;
+      for (var i = 0; i + 3 < p.length; i += 2) {
+        final x0 = p[i], y0 = p[i + 1], x1 = p[i + 2], y1 = p[i + 3];
+        final len = math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+        final n = math.max(1, (len / step).ceil());
+        for (var j = 0; j < n; j++) {
+          visit(x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n);
+        }
+      }
+      if (p.length >= 2) visit(p[p.length - 2], p[p.length - 1]);
+    }
+    double r5(double v) => (v * 1e5).roundToDouble() / 1e5;
+    final features = [
+      for (final e in sums.entries)
+        () {
+          final (lon, lat) = lonLatOf(
+            (e.key.$1 + 0.5) * cell / unit + origin.$1,
+            (e.key.$2 + 0.5) * cell / unit + origin.$2,
+          );
+          return {
+            'type': 'Feature',
+            'properties': {'type': e.key.$3, 'w': e.value},
+            'geometry': {
+              'type': 'Point',
+              'coordinates': [r5(lon), r5(lat)],
+            },
+          };
+        }(),
+    ];
+    return jsonEncode({'type': 'FeatureCollection', 'features': features});
+  }
+
   /// Web Mercator world coordinates (0..1, y down) of a lon/lat.
   static (double, double) worldOf(double lon, double lat) {
     final x = (lon + 180) / 360;
