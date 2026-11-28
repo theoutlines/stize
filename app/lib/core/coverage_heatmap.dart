@@ -258,9 +258,21 @@ HeatmapStyleLayer coverageRoutesHeatLayer({
       1,
       ['/', ['get', 'w'], 1200],
     ],
-    'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 11, 4, 13, 8, 15, 16, 17, 30],
-    'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 14, 1.2, 17, 2],
-    'heatmap-opacity': 0.85,
+    // The points are ~60 m apart, so the radius has to grow with the zoom
+    // (x2 per level up close) to stay wider than that gap: a fixed radius left
+    // a string of beads along every street (owner, 2026-11-28).
+    'heatmap-radius': [
+      'interpolate',
+      ['exponential', 2],
+      ['zoom'],
+      11, 3,
+      13, 8,
+      15, 24,
+      17, 92,
+    ],
+    'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 14, 1],
+    // The glow is for the city view; up close the lines say it all.
+    'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0.85, 16, 0],
   },
 );
 
