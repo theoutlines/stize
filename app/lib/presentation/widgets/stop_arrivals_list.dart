@@ -81,7 +81,12 @@ class _StopArrivalsListState extends ConsumerState<StopArrivalsList> {
       final gps = a.gps;
       final key = a.garageNo;
       if (gps == null || key == null || !arrivalHasLivePosition(a)) continue;
-      MovementTracker.instance.observe(key, gps.lat, gps.lon, at: board.updatedAt);
+      MovementTracker.instance.observe(
+        key,
+        gps.lat,
+        gps.lon,
+        at: board.updatedAt,
+      );
     }
   }
 
@@ -222,9 +227,7 @@ class _StopArrivalsListState extends ConsumerState<StopArrivalsList> {
     // not a second line over "By timetable" (owner, 2026-11-27).
     final liveDown = board.serviceStatus == ServiceStatus.unavailable;
     if (liveDown && timetable.isEmpty) {
-      tiles.add(
-        const LiveUnavailableBanner(key: ValueKey('live-unavailable')),
-      );
+      tiles.add(const LiveUnavailableBanner(key: ValueKey('live-unavailable')));
     }
     if (timetable.isNotEmpty) {
       tiles.add(

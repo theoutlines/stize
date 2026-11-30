@@ -24,7 +24,9 @@ class StopResultTile extends StatelessWidget {
       // speaks the map's language; 48 px pin box drawn at 32.
       leading: SizedBox.square(
         dimension: 32,
-        child: FittedBox(child: stopPinFor(stop, Theme.of(context).colorScheme)),
+        child: FittedBox(
+          child: stopPinFor(stop, Theme.of(context).colorScheme),
+        ),
       ),
       title: Text(stop.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: stop.lines.isEmpty

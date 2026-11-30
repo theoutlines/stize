@@ -163,4 +163,3 @@ class MapSheetCloseButton extends StatelessWidget {
     );
   }
 }
-

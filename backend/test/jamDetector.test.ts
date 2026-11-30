@@ -139,13 +139,17 @@ describe("recordVehicleFixes", () => {
       "SELECT line, stops_remaining, moved_at, seen_at, board_at FROM vehicle_fixes WHERE garage_no='P80200'",
     ).first<{ line: string; stops_remaining: number; moved_at: number; seen_at: number; board_at: number }>();
 
-  it("does not record non-tram lines (jams/substitutions are tram-only)", async () => {
+  it("records tram and trolleybus lines only, never bus lines (2026-11-30)", async () => {
     await recordVehicleFixes(env, NOW, [arr({ vehicle_type: "bus", garage_no: "P20001" })], NOW);
-    await recordVehicleFixes(env, NOW, [arr({ vehicle_type: "trolleybus", garage_no: "P82050" })], NOW);
-    const count = await env.STIGLA_ANALYTICS_DB.prepare(
+    let count = await env.STIGLA_ANALYTICS_DB.prepare(
       "SELECT count(*) c FROM vehicle_fixes",
     ).first<{ c: number }>();
     expect(count!.c).toBe(0);
+    await recordVehicleFixes(env, NOW, [arr({ vehicle_type: "trolleybus", garage_no: "P82050" })], NOW);
+    count = await env.STIGLA_ANALYTICS_DB.prepare(
+      "SELECT count(*) c FROM vehicle_fixes",
+    ).first<{ c: number }>();
+    expect(count!.c).toBe(1);
   });
 
   it("records a substitute bus on a tram line (vehicle_type is the LINE's type)", async () => {

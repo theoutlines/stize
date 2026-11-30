@@ -146,7 +146,6 @@ class MovingObjectImages {
   static const glyphBus = 'stg-mo-glyph-bus';
   static const glyphTram = 'stg-mo-glyph-tram';
   static const glyphTrolley = 'stg-mo-glyph-trolley';
-
 }
 
 // ---- Palette (mirrors map_support.dart and design/tokens) --------------------

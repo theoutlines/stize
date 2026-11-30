@@ -2,6 +2,7 @@ import type { Env } from "../../env";
 import { haversineDistanceMeters } from "../haversine";
 import { getAllLines, getRouteShape } from "../gtfsData";
 import { isAtTerminal } from "./compute";
+import { WIRED_TYPES } from "./config";
 import { VehicleFixRow } from "./fixes";
 
 // Jam watch: point the sweep at the places where a tram has started to stand.
@@ -92,8 +93,8 @@ export async function watchPlaces(env: Env, now: number): Promise<WatchPlace[]> 
   ).results;
   if (rows.length === 0) return [];
 
-  const tramLines = new Set(
-    (await getAllLines(env)).filter((l) => l.vehicle_type === "tram").map((l) => l.line),
+  const tramLines = new Set( // tram + trolleybus lines (WIRED_TYPES)
+    (await getAllLines(env)).filter((l) => WIRED_TYPES.has(l.vehicle_type)).map((l) => l.line),
   );
   const byDir = new Map<string, VehicleFixRow & { frozenSecs: number }>();
   for (const r of rows) {

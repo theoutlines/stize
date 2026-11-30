@@ -170,7 +170,6 @@ abstract class AppLocalizations {
   /// **'Your location is unavailable right now. Try again in a moment.'**
   String get locationUnavailable;
 
-
   /// No description provided for @vehicleScheduled.
   ///
   /// In en, this message translates to:
@@ -188,7 +187,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Following'**
   String get followingVehicle;
-
 
   /// No description provided for @nearbyDistanceMeters.
   ///
@@ -274,14 +272,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{At the stop} =1{1 stop away} other{{count} stops away}}'**
   String arrivalStopsAway(int count);
 
-
-
-
-
-
-
-
-
   /// Title/back-chip label for the nearby view of the adaptive context slot
   ///
   /// In en, this message translates to:
@@ -299,7 +289,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to'**
   String get backTo;
-
 
   /// Shown in the followed-vehicle view for a line with no route geometry in our data (e.g. a suburban carrier)
   ///
@@ -384,7 +373,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from My Stops'**
   String get removeFromFavorites;
-
 
   /// No description provided for @settingsTitle.
   ///
@@ -512,7 +500,6 @@ abstract class AppLocalizations {
   /// **'Trolleybus'**
   String get vehicleTypeTrolleybus;
 
-
   /// No description provided for @fleetVehicleNumber.
   ///
   /// In en, this message translates to:
@@ -525,34 +512,17 @@ abstract class AppLocalizations {
   /// **'Model unknown'**
   String get fleetUnknownModel;
 
-
   /// No description provided for @fleetAc.
   ///
   /// In en, this message translates to:
   /// **'Air conditioning'**
   String get fleetAc;
 
-
-
-
-
-
-
   /// No description provided for @fleetHybrid.
   ///
   /// In en, this message translates to:
   /// **'Hybrid'**
   String get fleetHybrid;
-
-
-
-
-
-
-
-
-
-
 
   /// No description provided for @fleetComfortRetro.
   ///
@@ -571,7 +541,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'comfort'**
   String get fleetComfortComfy;
-
 
   /// No description provided for @navCoverage.
   ///
@@ -614,10 +583,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feedback'**
   String get drawerFeedbackSheetTitle;
-
-
-
-
 
   /// No description provided for @feedbackFormTitle.
   ///
@@ -766,7 +731,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyServicesBody.
   ///
   /// In en, this message translates to:
-  /// **'Like any website, the app loads some parts from other services, which see your IP address as part of the request: map tiles for the area you view come from MapTiler, fonts and parts of the app engine from Google (gstatic.com), and the app and its API are served by Cloudflare. None of them receive your location from us or any account details.'**
+  /// **'Like any website, the app loads some parts from other services, which see your IP address as part of the request: map tiles for the area you view come from MapTiler, fonts and parts of the app engine from Google (gstatic.com), the map engine from unpkg.com, vehicle photos from Wikimedia Commons (upload.wikimedia.org), and the app and its API are served by Cloudflare. None of them receive your location from us or any account details.'**
   String get privacyServicesBody;
 
   /// No description provided for @privacyOpenSourceTitle.
@@ -792,6 +757,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buses are running instead of trams on line {line}'**
   String jamSubstitutionNotice(String line);
+
+  /// No description provided for @jamStopBannerTitleTrolleybus.
+  ///
+  /// In en, this message translates to:
+  /// **'Trolleybuses {line} have been stopped longer than usual — possible delay'**
+  String jamStopBannerTitleTrolleybus(String line);
+
+  /// No description provided for @jamSubstitutionNoticeTrolleybus.
+  ///
+  /// In en, this message translates to:
+  /// **'Buses are running instead of trolleybuses on line {line}'**
+  String jamSubstitutionNoticeTrolleybus(String line);
 
   /// No description provided for @jamModeTooltip.
   ///

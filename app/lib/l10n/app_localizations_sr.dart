@@ -49,7 +49,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get locationUnavailable =>
       'Lokacija trenutno nije dostupna. Pokušaj za trenutak.';
 
-
   @override
   String get vehicleScheduled => 'Po redu vožnje — nije pozicija uživo';
 
@@ -58,7 +57,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get followingVehicle => 'Praćenje';
-
 
   @override
   String nearbyDistanceMeters(int meters) {
@@ -122,14 +120,6 @@ class AppLocalizationsSr extends AppLocalizations {
     return '$_temp0';
   }
 
-
-
-
-
-
-
-
-
   @override
   String get contextNearbyTitle => 'U blizini';
 
@@ -138,7 +128,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get backTo => 'Nazad na';
-
 
   @override
   String get routeUnavailable => 'Ruta nije dostupna za ovu liniju';
@@ -184,7 +173,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get removeFromFavorites => 'Ukloni iz Mojih stajališta';
-
 
   @override
   String get settingsTitle => 'Podešavanja';
@@ -254,7 +242,6 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get vehicleTypeTrolleybus => 'Trolejbus';
 
-
   @override
   String fleetVehicleNumber(String number) {
     return '#$number';
@@ -263,28 +250,11 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get fleetUnknownModel => 'Model nepoznat';
 
-
   @override
   String get fleetAc => 'Klima';
 
-
-
-
-
-
-
   @override
   String get fleetHybrid => 'Hibrid';
-
-
-
-
-
-
-
-
-
-
 
   @override
   String get fleetComfortRetro => 'retro';
@@ -294,10 +264,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get fleetComfortComfy => 'komfor';
-
-  @override
-  String get fleetApproxNote =>
-      '„~” označava vrednosti procenjene po prevozniku, ne potvrđene za baš ovo vozilo.';
 
   @override
   String get navCoverage => 'Pokrivenost';
@@ -319,13 +285,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get drawerFeedbackSheetTitle => 'Utisci';
-
-
-  @override
-  String get feedbackWriteToMeSubtitle =>
-      'Pošalji poruku: greške, ideje, bilo šta.';
-
-
 
   @override
   String get feedbackFormTitle => 'Piši mi';
@@ -428,6 +387,16 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String jamStopBannerTitleTrolleybus(String line) {
+    return 'Trolejbusi $line stoje duže nego obično — moguće kašnjenje';
+  }
+
+  @override
+  String jamSubstitutionNoticeTrolleybus(String line) {
+    return 'Na liniji $line umesto trolejbusa saobraćaju autobusi';
+  }
+
+  @override
   String get jamModeTooltip => 'Prikaži zastoje';
 
   @override
@@ -440,7 +409,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get jamFollowAhead => 'Moguće kašnjenje ispred na trasi';
-
 
   @override
   String get arrivalTerminus => 'Konačna';

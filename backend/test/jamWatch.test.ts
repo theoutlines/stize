@@ -107,6 +107,43 @@ describe("journalJams — place", () => {
   });
 });
 
+describe("trolleybuses (2026-11-30)", () => {
+  it("records trolleybus-line fixes and reports a trolleybus jam", async () => {
+    const trolley = (await getAllLines(env)).find((l) => l.vehicle_type === "trolleybus");
+    if (!trolley) return; // fixture without a trolleybus line
+    const a: ArrivalDto = {
+      line: trolley.line, vehicle_type: "trolleybus", eta_minutes: 1, stops_remaining: 4, route_id: trolley.route_id,
+      direction_route_id: trolley.route_id, gps: { lat: 44.8, lon: 20.46 }, garage_no: "P82050", heading: null,
+    };
+    await recordVehicleFixes(env, NOW, [a], NOW);
+    const n = await env.STIGLA_ANALYTICS_DB.prepare("SELECT COUNT(*) AS n FROM vehicle_fixes").first<{ n: number }>();
+    expect(n!.n).toBe(1);
+
+    await env.STIGLA_ANALYTICS_DB.prepare("DELETE FROM vehicle_fixes").run();
+    for (let i = 0; i < 10; i++) {
+      await seedFix({ garage: `MOVE${i}`, line: "99", dir: null, lat: 44.8 + i * 0.001, lon: 20.45 + i * 0.001, movedSecsAgo: 5 });
+    }
+    const t = JAM_CONFIG_DEFAULTS.tCluster;
+    await seedFix({ garage: "P82051", line: trolley.line, dir: trolley.route_id, lat: 44.812, lon: 20.472, movedSecsAgo: t + 20 });
+    await seedFix({ garage: "P82052", line: trolley.line, dir: trolley.route_id, lat: 44.8123, lon: 20.4723, movedSecsAgo: t + 50 });
+    const { computeJams } = await import("../src/lib/jamDetector");
+    const res = await computeJams(env, NOW);
+    expect(res.jams.map((j) => j.line)).toContain(trolley.line);
+  });
+
+  it("still ignores bus lines", async () => {
+    const bus = (await getAllLines(env)).find((l) => l.vehicle_type === "bus");
+    if (!bus) return;
+    const a: ArrivalDto = {
+      line: bus.line, vehicle_type: "bus", eta_minutes: 1, stops_remaining: 4, route_id: bus.route_id,
+      direction_route_id: bus.route_id, gps: { lat: 44.8, lon: 20.46 }, garage_no: "P90050", heading: null,
+    };
+    await recordVehicleFixes(env, NOW, [a], NOW);
+    const n = await env.STIGLA_ANALYTICS_DB.prepare("SELECT COUNT(*) AS n FROM vehicle_fixes").first<{ n: number }>();
+    expect(n!.n).toBe(0);
+  });
+});
+
 describe("runSweepTick — jam watch", () => {
   it("fetches the watched stop first and advances the rotation only by what it used", async () => {
     const { line, routeId } = await tramLine();

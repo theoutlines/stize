@@ -223,6 +223,10 @@
       }
     }
   },
+  "jamStopBannerTitleTrolleybus": "Trolleybuses {line} have been stopped longer than usual — possible delay",
+  "@jamStopBannerTitleTrolleybus": {"placeholders": {"line": {"type": "String"}}},
+  "jamSubstitutionNoticeTrolleybus": "Buses are running instead of trolleybuses on line {line}",
+  "@jamSubstitutionNoticeTrolleybus": {"placeholders": {"line": {"type": "String"}}},
   "jamModeTooltip": "Show stalled segments",
   "jamNearbyDelay": "Possible delay on line {line}",
   "@jamNearbyDelay": {

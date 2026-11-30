@@ -36,6 +36,13 @@ export const MIN_FEED_SAMPLE = 6; // don't judge feed health on too few vehicles
 // `seen_at` fresh. Must stay well under SEEN_RECENT_MS so a frozen tram — exactly
 // what a jam IS — never drops out of the "recently seen" set between rewrites.
 export const FIX_HEARTBEAT_MS = 60_000;
+
+// Jams are detected on lines whose vehicles can't drive round a blockage: trams
+// and (since 2026-11-30) trolleybuses, which are tied to the overhead wire and
+// stop together on a power cut. Buses stay out: a bus standing mid-line is
+// usually a timetable stop or a light, it crawls rather than stops in traffic,
+// and the fleet is several times larger (D1 write budget).
+export const WIRED_TYPES: ReadonlySet<string> = new Set(["tram", "trolleybus"]);
 // A tram unseen for longer than this and then back has its freeze started again:
 // we don't know what it did meanwhile (left service, lost its tracker, nobody
 // refreshed a board near it). Much longer than SEEN_RECENT_MS on purpose: a stuck

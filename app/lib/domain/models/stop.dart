@@ -47,4 +47,3 @@ final _codeId = RegExp(r'^2\d{4}$');
 
 String? stopCodeOf(String stopId) =>
     _codeId.hasMatch(stopId) ? '${int.parse(stopId) - 20000}' : null;
-

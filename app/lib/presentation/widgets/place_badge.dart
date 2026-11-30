@@ -19,7 +19,8 @@ class PlaceBadge extends StatelessWidget {
         ? 'dark'
         : 'light';
     Widget badge(String name, {bool fallback = true}) => Image.asset(
-      '$_badgeDir$theme/$name' '.png',
+      '$_badgeDir$theme/$name'
+      '.png',
       width: size,
       height: size,
       filterQuality: FilterQuality.medium,

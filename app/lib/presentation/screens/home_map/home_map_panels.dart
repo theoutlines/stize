@@ -244,8 +244,7 @@ extension _MapPanels on _HomeMapScreenState {
     // collapsed, in EVERY view: the context nav row (its usual back/drawer
     // chrome) is slid away, so the persistent search is the only place left to
     // reach the drawer (owner A#2: burger reachable in both states).
-    final showBurger =
-        _panelCollapsed || _activeView == ContextView.nearby;
+    final showBurger = _panelCollapsed || _activeView == ContextView.nearby;
     // Owner R2 #1: no shared container behind the row — the burger is its OWN
     // round button with its own backdrop, the search is its OWN floating pill.
     return Row(

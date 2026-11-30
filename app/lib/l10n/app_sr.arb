@@ -124,6 +124,8 @@
   "privacyOpenSourceBody": "Kod aplikacije Stiže je otvoren pod AGPL-3.0 licencom, tako da svako može proveriti kako tačno radi.",
   "jamStopBannerTitle": "Tramvaji {line} stoje duže nego obično — moguće kašnjenje",
   "jamSubstitutionNotice": "Na liniji {line} umesto tramvaja saobraćaju autobusi",
+  "jamStopBannerTitleTrolleybus": "Trolejbusi {line} stoje duže nego obično — moguće kašnjenje",
+  "jamSubstitutionNoticeTrolleybus": "Na liniji {line} umesto trolejbusa saobraćaju autobusi",
   "jamModeTooltip": "Prikaži zastoje",
   "jamNearbyDelay": "Moguće kašnjenje na liniji {line}",
   "jamAffectedStopsTitle": "Pogođene stanice",
