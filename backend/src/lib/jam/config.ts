@@ -36,6 +36,12 @@ export const MIN_FEED_SAMPLE = 6; // don't judge feed health on too few vehicles
 // `seen_at` fresh. Must stay well under SEEN_RECENT_MS so a frozen tram — exactly
 // what a jam IS — never drops out of the "recently seen" set between rewrites.
 export const FIX_HEARTBEAT_MS = 60_000;
+// A tram unseen for longer than this and then back has its freeze started again:
+// we don't know what it did meanwhile (left service, lost its tracker, nobody
+// refreshed a board near it). Much longer than SEEN_RECENT_MS on purpose: a stuck
+// tram that is only seen every few minutes must keep accumulating its freeze, and
+// the jam watch keeps sightings of a standing tram to a few minutes apart.
+export const DROPOUT_RESET_MS = 10 * 60_000;
 
 // ── Cascading freeze thresholds — KV config, NOT hardcode (owner, round 2) ──
 // The threshold to flag a stalled vehicle scales with signal strength, because a

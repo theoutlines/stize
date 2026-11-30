@@ -1,6 +1,6 @@
 import type { Env } from "../../env";
 import type { ArrivalDto } from "../../types";
-import { FIX_HEARTBEAT_MS, FROZEN_MOVE_M } from "./config";
+import { DROPOUT_RESET_MS, FIX_HEARTBEAT_MS, FROZEN_MOVE_M } from "./config";
 
 // The last-fix table: recordVehicleFixes, fired from the arrivals refresh.
 
@@ -63,6 +63,10 @@ export async function recordVehicleFixes(
        direction_route_id = excluded.direction_route_id,
        vehicle_type = excluded.vehicle_type,
        moved_at = CASE
+         -- Back after a dropout (unseen for longer than DROPOUT_RESET_MS): we
+         -- don't know what it did meanwhile, so its freeze starts again now
+         -- instead of counting the unseen time as standing.
+         WHEN excluded.seen_at - vehicle_fixes.seen_at > ${DROPOUT_RESET_MS} THEN excluded.seen_at
          WHEN ${moved}
            OR excluded.stops_remaining IS NOT vehicle_fixes.stops_remaining
          THEN excluded.seen_at

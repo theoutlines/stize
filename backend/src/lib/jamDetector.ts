@@ -5,4 +5,6 @@ export { recordVehicleFixes } from "./jam/fixes";
 export type { VehicleFixRow } from "./jam/fixes";
 export type { JamDto, JamVehicleDto, JamsResponse, LatLon, SubstitutionDto } from "./jam/types";
 export { computeJams } from "./jam/compute";
-export { journalJams } from "./jam/journal";
+export { ensurePlaceTable, journalJams } from "./jam/journal";
+export { MAX_WATCH_STOPS, WATCH_MAX_FROZEN_S, WATCH_MIN_FROZEN_S, watchPlaces } from "./jam/watch";
+export type { WatchPlace } from "./jam/watch";

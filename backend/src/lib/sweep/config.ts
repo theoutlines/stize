@@ -97,6 +97,7 @@ export interface SweepTickResult {
   skipped: number; // sentinels skipped by the adaptive filter this tick
   failures: number; // live-board failures this tick
   jitterMs?: number; // randomized pre-fetch delay actually applied this tick
+  watched?: string[]; // jam-watch stops fetched ahead of the rotation this tick
   // Present when the `upstream_budget` meter is on — the numbers behind the
   // budget/breaker decision, for the cron log line and /admin/sweep/status.
   meter?: SweepMeterSnapshot;

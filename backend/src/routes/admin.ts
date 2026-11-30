@@ -3,7 +3,7 @@ import { FEATURE_FLAGS, getAllFlags, isFeatureFlag, setFlag } from "../lib/featu
 import { aggregate } from "../lib/analytics";
 import { runSweepTick, sweepStatus } from "../lib/sweep";
 import { refreshAlerts } from "../lib/alerts";
-import { computeJams } from "../lib/jamDetector";
+import { computeJams, ensurePlaceTable, watchPlaces } from "../lib/jamDetector";
 import { fetchUsageToday, forgetGovernedFlag, readGovernorState, readsConstrained, resolveGovernorConfig, runD1Governor } from "../lib/d1Governor";
 import { rebuildConfigBundle } from "../lib/kvCache";
 import type { App } from "./app";
@@ -16,13 +16,18 @@ export function adminRoutes(app: App): void {
   app.get("/api/v1/admin/jams", async (c) => {
     const now = Date.now();
     const live = await computeJams(c.env, now);
+    await ensurePlaceTable(c.env);
+    const watch = await watchPlaces(c.env, now);
     const since = new Date(now - 7 * 86400_000).toISOString().slice(0, 10);
     const { results } = await c.env.STIGLA_ANALYTICS_DB.prepare(
-      "SELECT * FROM jam_journal WHERE day >= ? ORDER BY day DESC, first_at DESC",
+      `SELECT j.*, p.lat, p.lon, p.stop_id FROM jam_journal j
+         LEFT JOIN jam_journal_place p
+           ON p.day = j.day AND p.line = j.line AND p.direction_route_id = j.direction_route_id
+        WHERE j.day >= ? ORDER BY j.day DESC, j.first_at DESC`,
     )
       .bind(since)
       .all();
-    return c.json({ live, journal: results });
+    return c.json({ live, watch, journal: results });
   });
 
   app.post("/api/v1/admin/alerts/refresh", async (c) => {
