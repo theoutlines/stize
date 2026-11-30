@@ -42,8 +42,7 @@ class _LivePulseDotState extends State<LivePulseDot>
     } else if (!_ctl.isAnimating) {
       // Start at the shared phase so every dot is in step.
       final ms = DateTime.now().millisecondsSinceEpoch;
-      _ctl.value =
-          (ms % LivePulseDot.period.inMilliseconds) /
+      _ctl.value = (ms % LivePulseDot.period.inMilliseconds) /
           LivePulseDot.period.inMilliseconds;
       _ctl.repeat();
     }

@@ -466,9 +466,8 @@ final customNamesControllerProvider =
 
 /// A stop to open on the home map, set by a `/stop/:id` link. The map opens it
 /// as soon as its style is ready, then clears it.
-final linkedStopProvider = StateProvider<({String id, String? name})?>(
-  (ref) => null,
-);
+final linkedStopProvider =
+    StateProvider<({String id, String? name})?>((ref) => null);
 
 /// Bumped by the menu's "My stops": the home map opens the saved stops as a
 /// level in its sheet / panel (not a separate screen).
