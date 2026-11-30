@@ -1,3 +1,4 @@
+import { watchPlaces } from "../jam/watch";
 import type { Env } from "../../env";
 import type { WaitUntilCtx } from "../swrCache";
 import { getFlag, setFlag } from "../featureFlags";
@@ -175,9 +176,30 @@ export async function runSweepTick(
   const perTick = Math.min(MAX_SENTINELS_PER_TICK, Math.max(1, Math.round(60 / intervalSeconds)));
   const cycleSeconds = sentinels.length * intervalSeconds;
 
-  // The batch for this tick: `perTick` stops starting at the cursor, wrapping.
+  // Jam watch: a place where a tram has started to stand gets this tick's slots
+  // first (the stop ahead of it, so its freeze is timed to the minute); the city
+  // rotation takes whatever is left and its cursor advances only by what it used.
+  // Same number of fetches as without the watch. Best-effort: on any error the
+  // tick is the plain rotation.
+  let watched: string[] = [];
+  try {
+    const places = await watchPlaces(env, now.getTime());
+    if (places.length > 0) {
+      const minute = Math.floor(nowSec / 60);
+      for (let i = 0; i < Math.min(perTick, places.length); i++) {
+        watched.push(places[(minute + i) % places.length].stopId);
+      }
+    }
+  } catch (e) {
+    console.warn("sweep: jam watch read failed; plain rotation this tick", e);
+    watched = [];
+  }
+  const rotationSlots = perTick - watched.length;
+
+  // The batch for this tick: the watched stops, then `rotationSlots` stops from the
+  // cursor, wrapping.
   const batch: string[] = [];
-  for (let i = 0; i < perTick; i++) batch.push(sentinels[(cursor + i) % sentinels.length]);
+  for (let i = 0; i < rotationSlots; i++) batch.push(sentinels[(cursor + i) % sentinels.length]);
 
   // Request-budget gate (meter on only). The sweep may fetch only if doing so keeps
   // the rolling-hour upstream total at or below (ceiling − live reserve) — it always
@@ -208,6 +230,9 @@ export async function runSweepTick(
   // Best-effort: any failure here just means we don't skip (safe).
   const toFetch = [...batch];
   let skipped = 0;
+  // (The adaptive skip below applies to the rotation only; watched stops are
+  // fetched regardless, and the arrivals cache still collapses a refresh that
+  // someone else made in the last 30 s.)
   try {
     const skipOlderThan = cycleSeconds - SKIP_MARGIN_SECONDS;
     if (skipOlderThan > 0) {
@@ -225,6 +250,8 @@ export async function runSweepTick(
   } catch (e) {
     console.warn("sweep: adaptive-skip check failed; sweeping full batch", e);
   }
+
+  toFetch.unshift(...watched);
 
   // Jitter: don't metronome. Delay the batch by a random 0..2×jitter seconds
   // (mean = jitter), so the upstream hit lands at a varying offset within the
@@ -264,7 +291,7 @@ export async function runSweepTick(
 
   // Advance the cursor by the batch size (not the kept size) so skipped stops
   // aren't retried next tick — they'll come round again next cycle.
-  const nextCursor = (cursor + perTick) % sentinels.length;
+  const nextCursor = (cursor + rotationSlots) % sentinels.length;
 
   // Persist the cursor (D1) and update the breaker. Failure to WRITE here is
   // non-fatal (we already did one honest batch); log and move on. (The upstream
@@ -282,6 +309,7 @@ export async function runSweepTick(
     skipped,
     failures,
     jitterMs,
+    ...(watched.length > 0 ? { watched } : {}),
     ...(meter ? { meter } : {}),
   };
 }

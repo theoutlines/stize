@@ -68,6 +68,7 @@ export async function runScheduled(event: ScheduledEvent, env: Env, ctx: Executi
             : "";
           console.log(
             `sweep: ${r.reason} swept=${r.swept.length} skipped=${r.skipped}` +
+              (r.watched ? ` watched=${r.watched.join(",")}` : "") +
               ` fail=${r.failures} jitter=${r.jitterMs ?? 0}ms${m}`,
           );
         },

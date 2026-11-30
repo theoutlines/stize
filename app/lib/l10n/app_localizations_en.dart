@@ -49,7 +49,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationUnavailable =>
       'Your location is unavailable right now. Try again in a moment.';
 
-
   @override
   String get vehicleScheduled => 'By schedule — not a live position';
 
@@ -58,7 +57,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followingVehicle => 'Following';
-
 
   @override
   String nearbyDistanceMeters(int meters) {
@@ -121,14 +119,6 @@ class AppLocalizationsEn extends AppLocalizations {
     return '$_temp0';
   }
 
-
-
-
-
-
-
-
-
   @override
   String get contextNearbyTitle => 'Nearby';
 
@@ -137,7 +127,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backTo => 'Back to';
-
 
   @override
   String get routeUnavailable => 'Route unavailable for this line';
@@ -183,7 +172,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeFromFavorites => 'Remove from My Stops';
-
 
   @override
   String get settingsTitle => 'Settings';
@@ -253,7 +241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vehicleTypeTrolleybus => 'Trolleybus';
 
-
   @override
   String fleetVehicleNumber(String number) {
     return '#$number';
@@ -262,28 +249,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fleetUnknownModel => 'Model unknown';
 
-
   @override
   String get fleetAc => 'Air conditioning';
 
-
-
-
-
-
-
   @override
   String get fleetHybrid => 'Hybrid';
-
-
-
-
-
-
-
-
-
-
 
   @override
   String get fleetComfortRetro => 'retro';
@@ -293,10 +263,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fleetComfortComfy => 'comfort';
-
-  @override
-  String get fleetApproxNote =>
-      '“~” marks values estimated for this operator, not confirmed for this exact vehicle.';
 
   @override
   String get navCoverage => 'Coverage';
@@ -318,13 +284,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drawerFeedbackSheetTitle => 'Feedback';
-
-
-  @override
-  String get feedbackWriteToMeSubtitle =>
-      'Send a message: bugs, ideas, anything.';
-
-
 
   @override
   String get feedbackFormTitle => 'Write to me';
@@ -427,6 +386,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String jamStopBannerTitleTrolleybus(String line) {
+    return 'Trolleybuses $line have been stopped longer than usual — possible delay';
+  }
+
+  @override
+  String jamSubstitutionNoticeTrolleybus(String line) {
+    return 'Buses are running instead of trolleybuses on line $line';
+  }
+
+  @override
   String get jamModeTooltip => 'Show stalled segments';
 
   @override
@@ -439,7 +408,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jamFollowAhead => 'Possible delay ahead on the route';
-
 
   @override
   String get arrivalTerminus => 'Terminus';

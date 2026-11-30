@@ -1,7 +1,7 @@
 import type { Env } from "../../env";
 import { haversineDistanceMeters } from "../haversine";
 import { getLineDirectionEndpoints, getRouteShape, getAllLines } from "../gtfsData";
-import { CLUSTER_RADIUS_M, FEED_HEALTHY_MIN_MOVING, FEED_HEALTH_WINDOW_MS, MIN_FEED_SAMPLE, SEEN_RECENT_MS, TERMINAL_RADIUS_M, downstreamStopCount, garageVehicleType, readJamConfig } from "./config";
+import { WIRED_TYPES, CLUSTER_RADIUS_M, FEED_HEALTHY_MIN_MOVING, FEED_HEALTH_WINDOW_MS, MIN_FEED_SAMPLE, SEEN_RECENT_MS, TERMINAL_RADIUS_M, downstreamStopCount, garageVehicleType, readJamConfig } from "./config";
 import { VehicleFixRow } from "./fixes";
 import { JamDto, JamsResponse, LatLon, SubstitutionDto } from "./types";
 
@@ -40,8 +40,8 @@ export async function computeJams(
   const feedHealthy = sample >= MIN_FEED_SAMPLE ? moving / sample >= FEED_HEALTHY_MIN_MOVING : true;
 
   const cfg = await readJamConfig(env);
-  const tramLines = new Set(
-    (await getAllLines(env)).filter((l) => l.vehicle_type === "tram").map((l) => l.line),
+  const tramLines = new Set( // tram + trolleybus lines (WIRED_TYPES)
+    (await getAllLines(env)).filter((l) => WIRED_TYPES.has(l.vehicle_type)).map((l) => l.line),
   );
 
   const jams: JamDto[] = [];

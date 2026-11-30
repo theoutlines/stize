@@ -1,6 +1,6 @@
 import type { Env } from "../../env";
 import type { ArrivalDto } from "../../types";
-import { FIX_HEARTBEAT_MS, FROZEN_MOVE_M } from "./config";
+import { DROPOUT_RESET_MS, FIX_HEARTBEAT_MS, FROZEN_MOVE_M, WIRED_TYPES } from "./config";
 
 // The last-fix table: recordVehicleFixes, fired from the arrivals refresh.
 
@@ -32,8 +32,8 @@ export const DEG_LON_30M = FROZEN_MOVE_M / (111_000 * Math.cos((44.8 * Math.PI) 
  * (row + the `seen_at` index), and the same vehicle sits on the boards of many
  * stops, so this used to rewrite every vehicle on every board (~23% of all D1
  * writes). Now:
- *   • only TRAM-line vehicles are recorded — jams and bus substitutions are
- *     computed for tram lines only, and the feed-health gate works on the same
+ *   • only TRAM- and TROLLEYBUS-line vehicles are recorded (WIRED_TYPES) — jams
+ *     and bus substitutions are computed for those lines only, and the feed-health gate works on the same
  *     tram sample (`vehicle_type` here is the LINE's type, so a substitute bus on
  *     a tram line is still recorded);
  *   • an existing row is rewritten only on a REAL change: a newer board AND
@@ -63,6 +63,10 @@ export async function recordVehicleFixes(
        direction_route_id = excluded.direction_route_id,
        vehicle_type = excluded.vehicle_type,
        moved_at = CASE
+         -- Back after a dropout (unseen for longer than DROPOUT_RESET_MS): we
+         -- don't know what it did meanwhile, so its freeze starts again now
+         -- instead of counting the unseen time as standing.
+         WHEN excluded.seen_at - vehicle_fixes.seen_at > ${DROPOUT_RESET_MS} THEN excluded.seen_at
          WHEN ${moved}
            OR excluded.stops_remaining IS NOT vehicle_fixes.stops_remaining
          THEN excluded.seen_at
@@ -83,7 +87,7 @@ export async function recordVehicleFixes(
   const seen = new Set<string>();
   for (const a of arrivals) {
     if (a.source === "scheduled" || !a.gps || !a.garage_no) continue;
-    if (a.vehicle_type !== "tram") continue; // jams are tram-only (see above)
+    if (!a.vehicle_type || !WIRED_TYPES.has(a.vehicle_type)) continue; // tram + trolleybus lines only
     if (seen.has(a.garage_no)) continue; // one row per garage per board
     seen.add(a.garage_no);
     batch.push(

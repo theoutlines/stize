@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/map_support.dart';
 import '../../domain/models/route_alert.dart';
+import '../../domain/models/vehicle_type.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/providers.dart';
 import '../../core/design/stize_icons.dart';
@@ -9,7 +11,7 @@ import '../../core/design/stize_tokens.dart';
 import 'notice_strip.dart';
 
 /// The soft delay banner shown on a stop board that is *downstream* of a detected
-/// tram jam, plus the neutral bus-substitution notice. Tone is deliberately an
+/// tram or trolleybus jam, plus the neutral bus-substitution notice. Tone is deliberately an
 /// observation ("stopped longer than usual — possible delay"), never a claim of a
 /// breakdown. Inert unless `jam_detection_show` is on and the feed is healthy.
 class JamStopBanner extends ConsumerWidget {
@@ -51,6 +53,8 @@ class JamStopBanner extends ConsumerWidget {
           icon: StizeIcons.hourglass,
           text: alert != null
               ? alert.localizedSummary(locale)
+              : lineTypeOf(jam.line) == VehicleType.trolleybus
+              ? l10n.jamStopBannerTitleTrolleybus(jam.line)
               : l10n.jamStopBannerTitle(jam.line),
           official: alert != null,
         ),
@@ -72,7 +76,9 @@ class JamStopBanner extends ConsumerWidget {
         _banner(
           context,
           icon: StizeIcons.bus,
-          text: l10n.jamSubstitutionNotice(line),
+          text: lineTypeOf(line) == VehicleType.trolleybus
+              ? l10n.jamSubstitutionNoticeTrolleybus(line)
+              : l10n.jamSubstitutionNotice(line),
         ),
       );
     }
